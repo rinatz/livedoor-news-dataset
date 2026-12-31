@@ -8,17 +8,17 @@ import numpy as np
 URL = "https://www.rondhuit.com/download/ldcc-20140209.tar.gz"
 SHA256 = "b17606ed8c670013a3809100a9e6104701baab62cc019abc262111bd2acf1063"
 
-LABEL_NAMES = (
-    "dokujo-tsushin",
-    "it-life-hack",
-    "kaden-channel",
-    "livedoor-homme",
-    "movie-enter",
-    "peachy",
-    "smax",
-    "sports-watch",
-    "topic-news",
-)
+LABEL_NAMES = {
+    "dokujo-tsushin": "独女通信",
+    "it-life-hack": "ITライフハック",
+    "kaden-channel": "家電チャンネル",
+    "livedoor-homme": "livedoor HOMME",
+    "movie-enter": "MOVIE ENTER",
+    "peachy": "Peachy",
+    "smax": "エスマックス",
+    "sports-watch": "Sports Watch",
+    "topic-news": "トピックニュース",
+}
 
 
 def load_data(test_split=0.2, seed=42):
@@ -32,9 +32,10 @@ def load_data(test_split=0.2, seed=42):
     )
 
     texts, labels = [], []
-    for label, name in enumerate(LABEL_NAMES):
-        # LICENSE.txt は記事ではないので、カテゴリ名で始まるファイルだけを読む
-        for path in sorted(Path(extracted_dir, "text", name).glob(f"{name}-*.txt")):
+    for label, dir_name in enumerate(LABEL_NAMES):
+        article_dir = Path(extracted_dir, "text", dir_name)
+        # LICENSE.txt は記事ではないので、フォルダ名で始まるファイルだけを読む
+        for path in sorted(article_dir.glob(f"{dir_name}-*.txt")):
             texts.append(path.read_text(encoding="utf-8"))
             labels.append(label)
 
@@ -49,4 +50,4 @@ def load_data(test_split=0.2, seed=42):
 
 def get_label_names():
     """ラベルの番号に対応するカテゴリ名を返す"""
-    return LABEL_NAMES
+    return tuple(LABEL_NAMES.values())
