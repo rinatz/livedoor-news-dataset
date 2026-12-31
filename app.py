@@ -4,6 +4,7 @@ from pathlib import Path
 
 import altair as alt
 import keras
+import pandas as pd
 import streamlit as st
 
 import livedoor_news
@@ -27,8 +28,8 @@ def rank_categories(probabilities, label_names):
 
 def build_chart(ranking, bar_color="#0f766e", text_color="#1f2a2a"):
     """カテゴリごとの確率を表す横棒グラフを返す"""
-    rows = [{"category": name, "probability": value} for name, value in ranking]
-    base = alt.Chart(alt.Data(values=rows)).encode(
+    data = pd.DataFrame(ranking, columns=["category", "probability"])
+    base = alt.Chart(data).encode(
         x=alt.X("probability:Q", axis=None, scale=alt.Scale(domain=[0, 1])),
         y=alt.Y(
             "category:N",
@@ -45,18 +46,40 @@ def build_chart(ranking, bar_color="#0f766e", text_color="#1f2a2a"):
     return (bars + values).properties(height=320)
 
 
+def disable_submit_while_empty():
+    """入力欄が空の間、フォームのボタンを押せないようにする"""
+    # 入力中の文章はサーバーに届かず、disabled では入力してもボタンが有効にならないので、
+    # ブラウザ側の CSS で切り替える
+    st.html("""
+        <style>
+        [data-testid="stForm"]:has(textarea:placeholder-shown)
+        [data-testid="stFormSubmitButton"] button {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        </style>
+    """)
+
+
 def show_form():
     """入力欄を表示し、ボタンが押されたら入力された文章を返す"""
+    disable_submit_while_empty()
     with st.form("article"):
         st.subheader("記事の文章")
-        text = st.text_area("記事の文章", height=360, label_visibility="collapsed")
+        text = st.text_area(
+            "記事の文章",
+            height=360,
+            placeholder="ここに記事の文章を入力してください",
+            required=True,
+            label_visibility="collapsed",
+        )
         submitted = st.form_submit_button(
             "カテゴリを推測する",
             type="primary",
             icon=":material/search:",
             width="stretch",
         )
-    return text.strip() if submitted else None
+    return text if submitted else None
 
 
 def show_result(ranking):
@@ -98,8 +121,6 @@ def main(model_path="model.keras"):
         if text:
             [probabilities] = predict_probabilities([text], classifier)
             show_result(rank_categories(probabilities, label_names))
-        elif text == "":
-            st.warning("文章を入力してください。")
         else:
             st.caption("文章を入力してボタンを押すと、ここに結果が表示されます。")
 

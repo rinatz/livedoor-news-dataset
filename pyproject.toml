@@ -10,6 +10,7 @@ dependencies = [
     "mecab-python3>=1.0.12",
     # tensorflow 2.22.1 fails to import with numpy 2.6.0.
     "numpy>=2.5.5,<2.6",
+    "pandas>=3.1.2",
     "streamlit>=1.69.0",
     "tensorflow>=2.22.1",
     "unidic-lite>=1.0.8",
