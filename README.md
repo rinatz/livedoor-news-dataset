@@ -8,7 +8,7 @@
 uv run train.py
 ```
 
-- `livedoor_news.py`: コーパスをダウンロードして読み込みます。`keras.datasets` と似た形で使えます。
+- `livedoor_news.py`: コーパスをダウンロードして読み込みます。
 - `train.py`: 記事を TF-IDF ベクトルに変換し、モデルを学習します。
 
 ```python

@@ -6,11 +6,6 @@ import numpy as np
 
 import livedoor_news
 
-VOCAB_SIZE = 20000
-BATCH_SIZE = 32
-EPOCHS = 10
-SEED = 42
-
 
 def split_words(texts):
     """文章ごとに、単語を空白で区切った文字列にする"""
@@ -18,10 +13,10 @@ def split_words(texts):
     return [tagger.parse(text) for text in texts]
 
 
-def build_vectorizer(texts):
+def build_vectorizer(texts, vocab_size=20000):
     """texts から語彙と IDF を計算し、TF-IDF に変換する層を返す"""
     vectorizer = keras.layers.TextVectorization(
-        max_tokens=VOCAB_SIZE,
+        max_tokens=vocab_size,
         standardize=None,
         split="whitespace",
         output_mode="tf_idf",
@@ -31,14 +26,23 @@ def build_vectorizer(texts):
 
 
 def preprocess(texts, vectorizer):
-    """文章を、長さを 1 にそろえた TF-IDF ベクトルにする"""
+    """文章を正規化した TF-IDF ベクトルにする"""
+    # 長い記事ほど値が大きくなるので、正規化して記事の長さの影響を抑える
     return keras.layers.UnitNormalization()(vectorizer(split_words(texts)))
 
 
-def train_model(train_vectors, train_labels, test_vectors, test_labels, num_classes):
-    """新しいモデルを作って学習し、学習済みのモデルを返す"""
-    # 同じ入力なら同じ結果になるように、乱数のシードを固定する
-    keras.utils.set_random_seed(SEED)
+def train_model(
+    train_vectors,
+    train_labels,
+    test_vectors,
+    test_labels,
+    num_classes,
+    batch_size=32,
+    epochs=10,
+    seed=42,
+):
+    """モデルを学習して返す"""
+    keras.utils.set_random_seed(seed)
 
     model = keras.Sequential([
         keras.layers.Dense(128, activation="relu"),
@@ -53,8 +57,8 @@ def train_model(train_vectors, train_labels, test_vectors, test_labels, num_clas
     model.fit(
         train_vectors,
         train_labels,
-        batch_size=BATCH_SIZE,
-        epochs=EPOCHS,
+        batch_size=batch_size,
+        epochs=epochs,
         validation_data=(test_vectors, test_labels),
     )
     return model
@@ -70,10 +74,9 @@ def main():
     (x_train, y_train), (x_test, y_test) = livedoor_news.load_data()
     label_names = livedoor_news.get_label_names()
 
-    # 語彙と IDF は学習データだけから計算する
+    # テストデータの情報が学習に混ざらないように、学習データだけを使う
     vectorizer = build_vectorizer(x_train)
 
-    # 学習中に繰り返さないように、前処理は先に済ませておく
     model = train_model(
         preprocess(x_train, vectorizer),
         y_train,

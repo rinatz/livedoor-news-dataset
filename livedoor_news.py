@@ -1,4 +1,4 @@
-"""livedoor ニュースコーパスを keras.datasets と似た形で読み込む"""
+"""livedoor ニュースコーパスを読み込む"""
 
 from pathlib import Path
 
