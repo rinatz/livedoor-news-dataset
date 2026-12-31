@@ -5,7 +5,6 @@ description = "This is a news article classifier using the Livedoor News Corpus.
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "ipykernel>=7.4.0",
     "keras>=3.16.0",
     "mecab-python3>=1.0.12",
     # tensorflow 2.22.1 fails to import with numpy 2.6.0.
