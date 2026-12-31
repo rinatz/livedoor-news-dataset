@@ -1,16 +1,9 @@
-"""livedoor ニュースコーパスの記事をカテゴリに分類するモデルを学習する"""
+"""livedoor ニュースコーパスの記事をカテゴリに分類するモデルを学習して保存する"""
 
 import keras
-import MeCab
-import numpy as np
 
 import livedoor_news
-
-
-def split_words(texts):
-    """文章ごとに、単語を空白で区切った文字列にする"""
-    tagger = MeCab.Tagger("-Owakati")
-    return [tagger.parse(text) for text in texts]
+from tokenizer import split_words
 
 
 def build_vectorizer(texts, vocab_size=20000):
@@ -64,13 +57,18 @@ def train_model(
     return model
 
 
-def predict_labels(texts, vectorizer, model, label_names):
-    """文章ごとに、予測したカテゴリ名を返す"""
-    predictions = model.predict(preprocess(texts, vectorizer), verbose=0)
-    return [label_names[index] for index in np.argmax(predictions, axis=-1)]
+def build_classifier(vectorizer, model):
+    """単語に分けた文章から、カテゴリごとの確率を予測するモデルを返す"""
+    # 予測には学習時と同じ語彙と IDF が必要なので、1つのファイルに保存できるようにまとめる
+    return keras.Sequential([
+        keras.Input(shape=(), dtype="string"),
+        vectorizer,
+        keras.layers.UnitNormalization(),
+        model,
+    ])
 
 
-def main():
+def main(model_path="model.keras"):
     (x_train, y_train), (x_test, y_test) = livedoor_news.load_data()
     label_names = livedoor_news.get_label_names()
 
@@ -85,9 +83,7 @@ def main():
         num_classes=len(label_names),
     )
 
-    text = "人工知能が進化して、社会や仕事に与える影響は計り知れません。"
-    [label] = predict_labels([text], vectorizer, model, label_names)
-    print(f"予測されたカテゴリ: {label}")
+    build_classifier(vectorizer, model).save(model_path)
 
 
 if __name__ == "__main__":
