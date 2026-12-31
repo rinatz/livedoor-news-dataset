@@ -1,0 +1,14 @@
+[theme]
+primaryColor = "#0f766e"
+backgroundColor = "#f7f8f7"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1f2a2a"
+borderColor = "#dfe5e3"
+baseRadius = "large"
+font = "'Noto Sans JP', 'Yu Gothic UI', 'Hiragino Sans', sans-serif"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
